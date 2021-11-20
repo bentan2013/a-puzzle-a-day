@@ -82,6 +82,9 @@ class BlockUtils:
         self.w = 6
         self.h = 9
         self.mat_array = BlockUtils.block_array
+        self.mat_rotate_dict = {}
+        self.mat_change_dict = {}
+        self.max_move_steps_dict = {}
 
 
     @staticmethod
@@ -103,14 +106,15 @@ class BlockUtils:
     @staticmethod
     def get_move_mat(mat, x_step, y_step, w=6, h=9):
         # step start from 0
-        x_step_max, y_step_max = BlockUtils.get_max_col_row_move_steps(mat, w, h)
-        x_step_max -= 1
-        y_step_max -= 1
+
+        #x_step_max, y_step_max = BlockUtils.get_max_col_row_move_steps(mat, w, h)
+        #x_step_max -= 1
+        #y_step_max -= 1
         row_max, col_max = mat.shape
-        if x_step > x_step_max:
-            raise "out"
-        if y_step > y_step_max:
-            raise "out"
+        #if x_step > x_step_max:
+        #    raise "out"
+        #if y_step > y_step_max:
+        #    raise "out"
         full = np.zeros((h, w), dtype=np.int)
         for row_idx in range(row_max):
             full[y_step+row_idx, x_step:x_step+col_max] = mat[row_idx, : ]
@@ -153,30 +157,53 @@ class BlockUtils:
         return (x_step_max) * (y_step_max)
     
     def get_max_move_steps_after_rotation(self, mat_idx, rotate_order):
-        org_mat = self.mat_array[mat_idx]
-        rotate_mat = BlockUtils.get_rotate(org_mat, rotate_order)
-        return BlockUtils.get_max_move_steps(rotate_mat)
+        #key = "{}-{}".format(mat_idx, rotate_order)
+        key = mat_idx * 10 + rotate_order
+        if key in self.max_move_steps_dict:
+            return self.max_move_steps_dict[key]
+        else:
+            org_mat = self.mat_array[mat_idx]
+            rotate_mat = BlockUtils.get_rotate(org_mat, rotate_order)
+            steps = BlockUtils.get_max_move_steps(rotate_mat)
+            self.max_move_steps_dict[key] = steps
+            return steps
     
     @staticmethod
     def get_move(mat, order=0, w=6, h=9):
-        if order > BlockUtils.get_max_move_steps(mat, w, h)-1:
-            raise "out"
+        if False:
+        #if order > BlockUtils.get_max_move_steps(mat, w, h)-1:
+             raise "out"
         else:
             x_step_cnt, y_step_cnt = BlockUtils.get_max_col_row_move_steps(mat, w, h)
             y_step = int(order / x_step_cnt)
             x_step = order %  x_step_cnt
             return BlockUtils.get_move_mat(mat, x_step, y_step, w, h)
-
+    
+    def get_rotate_quick(self, mat_idx, roate_order):
+        #key = "{}-{}".format(mat_idx, roate_order)
+        key = mat_idx * 10 + roate_order
+        if key in self.mat_rotate_dict:
+            return self.mat_rotate_dict[key]
+        else:
+            org_mat = self.mat_array[mat_idx]
+            mat = BlockUtils.get_rotate(org_mat, roate_order)
+            self.mat_rotate_dict[key] = mat
+            return mat
+    
 
     def get_change_array(self, mat_idx, roate_order, move_order):
-        org_mat = self.mat_array[mat_idx]
-        mat = BlockUtils.get_rotate(org_mat, roate_order)
-        full_mat = BlockUtils.get_move(mat, move_order, self.w, self.h)
-        flat_mat = full_mat.reshape(-1)
-        order_mat = [0 for i in range(len(self.mat_array))]
-        order_mat[mat_idx] = 1
-        order_mat.extend(flat_mat)
-        return order_mat
+        key = mat_idx * 1000 + roate_order * 100 + move_order
+        if key in self.mat_change_dict:
+            return self.mat_change_dict[key]
+        else:
+            mat = self.get_rotate_quick(mat_idx, roate_order)
+            full_mat = BlockUtils.get_move(mat, move_order, self.w, self.h)
+            flat_mat = full_mat.reshape(-1)
+            order_mat = [0 for i in range(len(self.mat_array))]
+            order_mat[mat_idx] = 1
+            order_mat.extend(flat_mat)
+            self.mat_change_dict[key] = order_mat
+            return order_mat
 
 
 if __name__ == "__main__":
