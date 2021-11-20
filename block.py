@@ -1,5 +1,6 @@
 import numpy as np
 from numpy.core.defchararray import _multiply_dispatcher
+from numpy.core.shape_base import _block_slicing
 
 class BlockUtils:
 
@@ -84,7 +85,7 @@ class BlockUtils:
 
 
     @staticmethod
-    def get_change(mat, order=0):
+    def get_rotate(mat, order=0):
         if order >= 0 and order < 4:
             return np.rot90(mat, order)
         elif order >= 4 and order < 9:
@@ -95,28 +96,82 @@ class BlockUtils:
             raise "incorrect order"
 
     @staticmethod
-    def get_max_move_step_id(mat, w=6, h=9):
+    def get_max_col_row_move_steps(mat, w=6, h=9):
         row_mat, col_mat = mat.shape
-        return (w - col_mat), (h - row_mat)
+        return (w - col_mat+1), (h - row_mat+1)
 
     @staticmethod
     def get_move_mat(mat, x_step, y_step, w=6, h=9):
         # step start from 0
-        x_step_max, y_step_max = BlockUtils.get_max_move_step_id(mat, w, h)
+        x_step_max, y_step_max = BlockUtils.get_max_col_row_move_steps(mat, w, h)
+        x_step_max -= 1
+        y_step_max -= 1
         row_max, col_max = mat.shape
         if x_step > x_step_max:
             raise "out"
         if y_step > y_step_max:
             raise "out"
         full = np.zeros((h, w), dtype=np.int)
-        for col_idx in range(col_max):
-            full[x_step:x_step+col_max+1, y_step+col_idx] = mat[:,col_idx] 
+        for row_idx in range(row_max):
+            full[y_step+row_idx, x_step:x_step+col_max] = mat[row_idx, : ]
         return full
+    
+    #@staticmethod
+    #def get_max_change_steps(mat, w=6, h=9):
+    #    rotate_steps = 8
+    #    move_steps = BlockUtils.get_max_move_steps(mat, w, h)
+    #    return rotate_steps * move_steps
+    
+    #@staticmethod
+    #def get_change(mat, order, w=6, h=9):
+    #    if order > BlockUtils.get_max_change_steps(mat, w, 9):
+    #        raise "out"
+    #    else:
+    #        rotate_steps = 8
+    #        move_steps = BlockUtils.get_max_move_steps(mat, w, h)
+    #        mov_order = int(order / rotate_steps) 
+    #        rot_order = order % rotate_steps
+    #        mat = BlockUtils.get_rotate(mat, rot_order)
+    #        mat = BlockUtils.get_move(mat, mov_order, w, h)
+    #        return mat
 
-    def convert_to_1d(self, mat_idx, order, x_step, y_step):
+    def get_mat_change_steps(self, mat_idx):
+        return BlockUtils.get_max_change_steps(self.mat_array[mat_idx], self.w, self.h)
+
+    #def get_mat_status(self, mat_idx, change_order):
+    #    org_mat = self.mat_array[mat_idx]
+    #    full_mat = BlockUtils.get_change(org_mat, change_order, self.w, self.h)
+    #    flat_mat = full_mat.reshape(-1)
+    #    order_mat = [0 for i in range(len(self.mat_array))]
+    #    order_mat[mat_idx] = 1
+    #    order_mat.extend(flat_mat)
+    #    return order_mat
+
+    @staticmethod
+    def get_max_move_steps(mat, w=6, h=9):    
+        x_step_max, y_step_max = BlockUtils.get_max_col_row_move_steps(mat, w, h)
+        return (x_step_max) * (y_step_max)
+    
+    def get_max_move_steps_after_rotation(self, mat_idx, rotate_order):
         org_mat = self.mat_array[mat_idx]
-        mat = BlockUtils.get_change(org_mat, order)
-        full_mat = BlockUtils.get_move_mat(mat, x_step, y_step, self.w, self.h)
+        rotate_mat = BlockUtils.get_rotate(org_mat, rotate_order)
+        return BlockUtils.get_max_move_steps(rotate_mat)
+    
+    @staticmethod
+    def get_move(mat, order=0, w=6, h=9):
+        if order > BlockUtils.get_max_move_steps(mat, w, h)-1:
+            raise "out"
+        else:
+            x_step_cnt, y_step_cnt = BlockUtils.get_max_col_row_move_steps(mat, w, h)
+            y_step = int(order / x_step_cnt)
+            x_step = order %  x_step_cnt
+            return BlockUtils.get_move_mat(mat, x_step, y_step, w, h)
+
+
+    def get_change_array(self, mat_idx, roate_order, move_order):
+        org_mat = self.mat_array[mat_idx]
+        mat = BlockUtils.get_rotate(org_mat, roate_order)
+        full_mat = BlockUtils.get_move(mat, move_order, self.w, self.h)
         flat_mat = full_mat.reshape(-1)
         order_mat = [0 for i in range(len(self.mat_array))]
         order_mat[mat_idx] = 1
@@ -125,7 +180,14 @@ class BlockUtils:
 
 
 if __name__ == "__main__":
-    print(BlockUtils.get_change(BlockUtils.block_array[0], 4))
-    print(BlockUtils.get_move_mat(BlockUtils.block_array[0], 0, 0))
+    #print(BlockUtils.get_rotate(BlockUtils.block_array[0], 4))
+    #print(BlockUtils.get_move_mat(BlockUtils.block_array[0], 0, 0))
+
     bu = BlockUtils()
-    print(bu.convert_to_1d(0, 0, 0, 0))
+    for i in range(len(BlockUtils.block_array)):
+        roate_cnt = 8
+        for ri in range(roate_cnt):
+            move_steps = bu.get_max_move_steps_after_rotation(mat_idx=i, rotate_order=ri)
+            for mi in range(move_steps):
+                print(bu.get_change_array(i, ri, mi))
+
