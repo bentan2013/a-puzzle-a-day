@@ -9,6 +9,7 @@ class Play:
     def __init__(self, init_array, block) -> None:
         self.init_array = init_array
         self.bu = block
+        self.result = []
 
     @staticmethod
     def less_than_2(mat_array):
@@ -193,13 +194,21 @@ class Play:
                                                                                         midx7, ri7, mi7,
                                                                                         midx8, ri8, mi8,
                                                                                         midx9, ri9, mi9))
+                                                                                    print(pass_count)
+                                                                                    r_array = [ri1, ri2, ri3, ri4, ri5, ri6, ri7, ri8, ri9]
+                                                                                    m_array = [mi1, mi2, mi3, mi4, mi5, mi6, mi7, mi8, mi9]
+                                                                                    rlt_dict = {"r":r_array, "m":m_array}
+                                                                                    self.result.append(rlt_dict)
                                                                                 else:
                                                                                     pass_count += 1
                                                                                     need_pass = False
                                                                                     #if pass_count > 100000:
                                                                                     #    return
 
+    def draw(self):
+        pass
 
+    
 if __name__ == "__main__":
 
     init_array = [0 for x in range(63)]
