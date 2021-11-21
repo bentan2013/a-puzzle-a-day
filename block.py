@@ -1,6 +1,10 @@
 import numpy as np
 from numpy.core.defchararray import _multiply_dispatcher
 from numpy.core.shape_base import _block_slicing
+import matplotlib.pyplot as plt
+import matplotlib
+matplotlib.use("TkAgg")
+
 
 class BlockUtils:
 
@@ -190,6 +194,11 @@ class BlockUtils:
             self.mat_rotate_dict[key] = mat
             return mat
     
+    def __get_draw_matrix(self, mat_idx, rotate_order, move_order):
+            value = mat_idx + 1
+            mat = self.get_rotate_quick(mat_idx, rotate_order)
+            full_mat = BlockUtils.get_move(mat, move_order, self.w, self.h)
+            return full_mat * value
 
     def get_change_array(self, mat_idx, roate_order, move_order):
         key = mat_idx * 1000 + roate_order * 100 + move_order
@@ -204,17 +213,43 @@ class BlockUtils:
             order_mat.extend(flat_mat)
             self.mat_change_dict[key] = order_mat
             return order_mat
+    
+    def draw_result(self, r_array, m_array):
+        full = np.zeros((self.h, self.w), dtype=int)
+        mat_array = []
+        plt.matshow(full)
+        for i in range(len(self.block_array)):
+            mat_array.append( self.__get_draw_matrix(i, r_array[i], m_array[i]))
+        full = full.reshape(-1)
+        for i in range(self.w*self.h):
+            for mi in range(len(r_array)):
+                mat_array[mi] = mat_array[mi].reshape(-1)
+                full[i] += mat_array[mi][i]
+        
+        full = full.reshape((self.h, self.w))
+        plt.matshow(full)
+        plt.show()
+            
+            
+
+
 
 
 if __name__ == "__main__":
     #print(BlockUtils.get_rotate(BlockUtils.block_array[0], 4))
     #print(BlockUtils.get_move_mat(BlockUtils.block_array[0], 0, 0))
 
+    #bu = BlockUtils()
+    #for i in range(len(BlockUtils.block_array)):
+    #    roate_cnt = 8
+    #    for ri in range(roate_cnt):
+    #        move_steps = bu.get_max_move_steps_after_rotation(mat_idx=i, rotate_order=ri)
+    #        for mi in range(move_steps):
+    #            print(bu.get_change_array(i, ri, mi))
+
     bu = BlockUtils()
-    for i in range(len(BlockUtils.block_array)):
-        roate_cnt = 8
-        for ri in range(roate_cnt):
-            move_steps = bu.get_max_move_steps_after_rotation(mat_idx=i, rotate_order=ri)
-            for mi in range(move_steps):
-                print(bu.get_change_array(i, ri, mi))
+    bu.draw_result(
+        r_array=[0, 7, 0, 1, 3, 3, 1, 4, 1],
+        m_array=[7, 15, 0, 18, 1, 15, 16, 10, 13]
+    )
 
