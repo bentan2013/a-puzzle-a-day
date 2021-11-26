@@ -90,6 +90,18 @@ class BlockUtils:
         self.mat_change_dict = {}
         self.max_move_steps_dict = {}
 
+    def calc_init_array(self, month, date, day):
+        month_idx = 9 + month - 1
+        data_idx = 9 + 12 + date - 1
+        day_idx = 9 + 12 + 31 + 2 - 1
+        if day > 3:
+            day_idx = 9 + 12 + 31 + 2 + 3 + 2 + day - 3 - 1
+        
+        init_array = [0 for x in range(63)]
+        init_array[month_idx] = 1
+        init_array[data_idx] = 1
+        init_array[day_idx] = 1
+        return init_array
 
     @staticmethod
     def get_rotate(mat, order=0):
@@ -214,7 +226,7 @@ class BlockUtils:
             self.mat_change_dict[key] = order_mat
             return order_mat
     
-    def draw_result(self, r_array, m_array):
+    def draw_result(self, r_array, m_array, title="", path=None):
         full = np.zeros((self.h, self.w), dtype=int)
         mat_array = []
         plt.matshow(full)
@@ -227,8 +239,15 @@ class BlockUtils:
                 full[i] += mat_array[mi][i]
         
         full = full.reshape((self.h, self.w))
-        plt.matshow(full)
-        plt.show()
+
+        fig = plt.figure()
+        ax = fig.add_subplot(111)
+        plt.title(title)
+        ax.matshow(full)
+        if path is not None:
+            plt.savefig(path)
+        else:
+            plt.show()
             
             
 
@@ -248,8 +267,32 @@ if __name__ == "__main__":
     #            print(bu.get_change_array(i, ri, mi))
 
     bu = BlockUtils()
-    bu.draw_result(
-        r_array=[0, 7, 0, 1, 3, 3, 1, 4, 1],
-        m_array=[7, 15, 0, 18, 1, 15, 16, 10, 13]
-    )
+    r_array = [
+        3,
+        0,
+        6,
+        6,
+        7,
+        2,
+        0,
+        4,
+        2
+    ]
+    m_array = [
+        16,
+        2,
+        13,
+        16,
+        14,
+        19,
+        0,
+        9,
+        6]
+
+
+    #bu.draw_result(
+    #    r_array=[0, 7, 0, 1, 3, 3, 1, 4, 1],
+    #    m_array=[7, 15, 0, 18, 1, 15, 16, 10, 13]
+    #)
+    bu.draw_result(r_array, m_array)
 
