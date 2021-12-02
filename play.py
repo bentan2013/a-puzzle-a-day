@@ -17,6 +17,7 @@ class Play:
     def __init__(self, block, month, date, day) -> None:
         self.bu = block
         self.result = []
+        self.count = []
         self.id = "{}-{}-{}".format(month, date, day)
         self.calc_init_array(month, date, day)
 
@@ -33,6 +34,10 @@ class Play:
         if not os.path.exists(folder):
             os.mkdir(folder)
 
+        total_cnt = 0
+        for cnt in self.count:
+            total_cnt += cnt
+
         for i in range(len(self.result)):
             r_array = self.result[i]["r"]
             m_array = self.result[i]["m"]
@@ -44,6 +49,7 @@ class Play:
         
         rlt = {}
         rlt["id"] = self.id
+        rlt['calc_cnt'] = total_cnt
         rlt["rlt"] = self.result
         rlt["png"] = png_path_array
 
@@ -58,6 +64,7 @@ class Play:
         pass_count = 0
         need_pass = False
         roate_cnt = 8
+        init_array = self.init_array
         judge_array = init_array.copy()
         midx1 = 0
         for ri1 in range(roate_cnt):
@@ -269,6 +276,7 @@ class Play:
 
         #for ri1 in range(roate_cnt):
         def run_ri1_loop(ri1):
+            result = []
             midx1 = 0
             roate_cnt = 8
             pass_count = 0
@@ -406,6 +414,13 @@ class Play:
                                                                     need_pass = False
                                                                     continue
 
+                                                                #if pass_count > 1000:
+                                                                #    r_array=[0, 7, 0, 1, 3, 3, 1, 4, 1]
+                                                                #    m_array=[7, 15, 0, 18, 1, 15, 16, 10, 13]                                                                                    
+                                                                #    rlt_dict = {"r":r_array, "m":m_array}
+                                                                #    result.append(rlt_dict)
+                                                                #    return result, pass_count
+
                                                                 midx8 = 7
                                                                 for ri8 in range(roate_cnt):
                                                                     move_steps8 = bu.get_max_move_steps_after_rotation(
@@ -456,28 +471,46 @@ class Play:
                                                                                         midx7, ri7, mi7,
                                                                                         midx8, ri8, mi8,
                                                                                         midx9, ri9, mi9))
+                                                                                    pass_count += 1
                                                                                     print(pass_count)
                                                                                     r_array = [ri1, ri2, ri3, ri4, ri5, ri6, ri7, ri8, ri9]
                                                                                     m_array = [mi1, mi2, mi3, mi4, mi5, mi6, mi7, mi8, mi9]
                                                                                     rlt_dict = {"r":r_array, "m":m_array}
-                                                                                    self.result.append(rlt_dict)
+                                                                                    result.append(rlt_dict)
                                                                                 else:
                                                                                     pass_count += 1
                                                                                     need_pass = False
+            return result, pass_count
 
-        Parallel(n_jobs=num_cores)(delayed(run_ri1_loop)(i) for i in range(roate_cnt))
+        result_array = []
+        result_array, self.count = zip(*Parallel(n_jobs=num_cores)(delayed(run_ri1_loop)(i) for i in range(roate_cnt)))
+        for rlt in result_array:
+            self.result.extend(rlt)
     
-    def draw(self):
-        pass
-
 
 def test_save_result():
     bu = BlockUtils()
-    p = Play(bu, 11, 26, 5)
+    #p = Play(bu, 11, 26, 5)
+    #p.result = [
+    #    {
+    #        'r': [3, 0, 6, 6, 7, 2, 0, 4, 2],
+    #        'm':[16, 2, 13, 16, 14, 19, 0, 9, 6]
+    #    }
+    #]
+
+    p = Play(bu, 11, 28, 7)
     p.result = [
         {
-            'r': [3, 0, 6, 6, 7, 2, 0, 4, 2],
-            'm':[16, 2, 13, 16, 14, 19, 0, 9, 6]
+            'r': [7, 0, 0, 6, 1, 2, 1, 4, 0],
+            'm':[10, 2, 16, 0, 14, 19, 19, 9, 1]
+        },
+        {
+            'r': [3, 0, 0, 6, 1, 4, 1, 2, 0],
+            'm':[10, 2, 16, 0, 14, 9, 19, 24, 1]
+        },
+        {
+            'r': [0, 0, 1, 1, 0, 2, 4, 6, 4],
+            'm':[15, 2, 21, 18, 0, 10, 6, 29, 9]
         }
     ]
     p.save_result()
@@ -503,7 +536,7 @@ if __name__ == "__main__":
     #test_save_result()
 
     bu = BlockUtils()
-    p = Play(bu, 11, 26, 5)
+    p = Play(bu, 11, 27, 6)
     #profile.run("p.run()")
     #p.run()
     p.run_multi_cpu()
