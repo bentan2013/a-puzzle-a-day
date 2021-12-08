@@ -93,7 +93,7 @@ class BlockUtils:
     def calc_init_array(self, month, date, day):
         month_idx = 9 + month - 1
         data_idx = 9 + 12 + date - 1
-        day_idx = 9 + 12 + 31 + 2 - 1
+        day_idx = 9 + 12 + 31 + 2 - 1 + day
         if day > 3:
             day_idx = 9 + 12 + 31 + 2 + 3 + 2 + day - 3 - 1
         
