@@ -3,7 +3,7 @@ import numpy as np
 #from numpy.core.shape_base import _block_slicing
 import matplotlib.pyplot as plt
 import matplotlib
-matplotlib.use("TkAgg")
+#matplotlib.use("TkAgg")
 
 
 class BlockUtils:
