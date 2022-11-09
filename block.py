@@ -1,6 +1,6 @@
 import numpy as np
-from numpy.core.defchararray import _multiply_dispatcher
-from numpy.core.shape_base import _block_slicing
+#from numpy.core.defchararray import _multiply_dispatcher
+#from numpy.core.shape_base import _block_slicing
 import matplotlib.pyplot as plt
 import matplotlib
 matplotlib.use("TkAgg")
