@@ -1,6 +1,4 @@
 import numpy as np
-from numpy.core.defchararray import _multiply_dispatcher
-from numpy.core.shape_base import _block_slicing
 import matplotlib.pyplot as plt
 import matplotlib
 matplotlib.use("TkAgg")
@@ -131,7 +129,7 @@ class BlockUtils:
         #    raise "out"
         #if y_step > y_step_max:
         #    raise "out"
-        full = np.zeros((h, w), dtype=np.int)
+        full = np.zeros((h, w), dtype=np.int32)
         for row_idx in range(row_max):
             full[y_step+row_idx, x_step:x_step+col_max] = mat[row_idx, : ]
         return full

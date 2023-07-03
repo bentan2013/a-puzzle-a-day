@@ -1,9 +1,7 @@
 import os
 import json
-import numpy as np
-from numpy.lib.shape_base import _put_along_axis_dispatcher
 from block import BlockUtils
-from icecream import ic
+#from icecream import ic
 #import profile
 
 
@@ -54,11 +52,6 @@ class Play:
         rlt["png"] = png_path_array
 
         json.dump(rlt, open(json_file_name, 'w'))
-
-
-    @staticmethod
-    def less_than_2(mat_array):
-        return (np.array(mat_array) < 2).all()
 
     def run(self):
         pass_count = 0
@@ -483,7 +476,8 @@ class Play:
             return result, pass_count
 
         result_array = []
-        result_array, self.count = zip(*Parallel(n_jobs=num_cores)(delayed(run_ri1_loop)(i) for i in range(roate_cnt)))
+        result_list = Parallel(n_jobs=num_cores)(delayed(run_ri1_loop)(i) for i in range(roate_cnt))
+        result_array, self.count = zip(*result_list)
         for rlt in result_array:
             self.result.extend(rlt)
     
@@ -536,7 +530,8 @@ if __name__ == "__main__":
     #test_save_result()
 
     bu = BlockUtils()
-    p = Play(bu, 12, 8, 3)
+    p = Play(bu, 7, 3, 1)
+    #p = Play(bu, 12, 8, 3)
     #profile.run("p.run()")
     #p.run()
     p.run_multi_cpu()
