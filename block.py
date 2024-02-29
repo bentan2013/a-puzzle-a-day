@@ -98,7 +98,8 @@ class BlockUtils:
         init_array = [0 for x in range(63)]
         init_array[month_idx] = 1
         init_array[data_idx] = 1
-        init_array[day_idx] = 1
+        if day_idx != 0:
+            init_array[day_idx] = 1
         return init_array
 
     @staticmethod

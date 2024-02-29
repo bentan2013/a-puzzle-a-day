@@ -530,7 +530,7 @@ if __name__ == "__main__":
     #test_save_result()
 
     bu = BlockUtils()
-    p = Play(bu, 7, 3, 1)
+    p = Play(bu, 3, 1, 0)
     #p = Play(bu, 12, 8, 3)
     #profile.run("p.run()")
     #p.run()
