@@ -340,6 +340,28 @@ def test_create_init_array():
         if init_array[i] != cmp_array[i]:
             raise "error"
 
+def get_today_puzzle(optimized: bool = True):
+    """获取当天日期对应的拼图第一组解。
+    参数:
+        optimized: 是否使用优化搜索（默认 True）。
+    返回:
+        (play_instance, first_solution_dict or None)
+    用法:
+        p, sol = get_today_puzzle()
+        if sol: p.save_result()
+    """
+    from datetime import date
+    today = date.today()
+    month = today.month
+    day_of_month = today.day
+    # 1(周一)~7(周日) 对应 isoweekday，保持与之前 Play 初始化 day 的使用方式一致
+    weekday = today.isoweekday()  # 1..7
+    bu = BlockUtils()
+    p = Play(bu, month, day_of_month, weekday)
+    p.run_first(optimized=optimized)
+    p.save_result()
+    return p, (p.result[0] if p.result else None)
+
     
 if __name__ == "__main__":
 
@@ -352,9 +374,10 @@ if __name__ == "__main__":
     #    {"r": [3, 7, 5, 2, 7, 6, 4, 6, 7], "m": [16, 1, 12, 6, 15, 20, 4, 24, 0]}
     #]
 
-    p = Play(bu, 9, 18, 4)
+    p = Play(bu, 9, 19, 5)
     #profile.run("p.run()")
     #p.run()
     #p.tmp_test()
-    p.run_multi_cpu_optimized(first_only=True)
-    p.save_result()
+    #p.run_multi_cpu_optimized(first_only=True)
+    #p.save_result()
+    get_today_puzzle(optimized=True)
