@@ -1,69 +1,65 @@
 # a-puzzle-a-day
 
-## 功能更新：快速返回第一组解
+“每日一题”日历拼图求解器：6×9 的棋盘上用 9 块拼图覆盖除 **月份 / 日期 / 星期** 三格之外的所有格子。
+棋盘与拼图的原始草图见 [data_struct.JPG](data_struct.JPG)。
 
-`Play.run` 与 `Play.run_multi_cpu_optimized` 现在支持 `first_only` 参数；同时新增便捷方法 `Play.run_first()`，用于在找到第一组可行解后立即停止搜索。
+## 安装
 
-### 新增参数
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt        # numpy, matplotlib
+.venv/bin/pip install -r requirements-dev.txt    # pytest（仅跑测试需要）
+```
+
+## 命令行用法
+
+```bash
+python play.py                                   # 求今天的第一组解，保存到 result/
+python play.py --date 2026-09-09                 # 指定日期（星期自动计算）
+python play.py --date 2026-09-09 --weekday 2     # 手动指定星期（1=周一 … 7=周日）
+python play.py --all                             # 枚举全部解
+python play.py --no-save                         # 只在终端打印
+python play.py --no-images --output out/         # 只写 JSON，输出到 out/
+python -m puzzle --help                          # 等价入口
+```
+
+终端会打印第一组解（数字为拼图编号 1-9，`[...]` 为露出的日期格），并在输出目录写入：
+
+- `<月>-<日>-<星期>.json`：`{"id", "count", "rlt": [{"r": [...], "m": [...]}, ...], "png": [...]}`
+- `<月>-<日>-<星期>-<n>.png`：每组解一张图
+
+`r`/`m` 各 9 个整数，依次为每块拼图的旋转序号（0-3 旋转、4-7 镜像后旋转）和平移序号，
+与旧版本生成的结果文件格式保持兼容。
+
+## Python API
 
 ```python
-Play.run(first_only: bool = False)
-Play.run_multi_cpu_optimized(first_only: bool = False)
+from puzzle import solve, is_valid_solution
+from puzzle.storage import save_results
+
+solutions = solve(month=9, day=9, weekday=2)                  # 全部解
+first = solve(9, 9, 2, first_only=True)[0]                    # 只要第一组
+assert is_valid_solution(first, 9, 9, 2)
+print(first.to_dict())                                        # {"r": [...], "m": [...]}
+save_results("9-9-2", solutions, "result")
 ```
 
-当 `first_only=True` 时，搜索到第一组合法解后立即返回，不再继续遍历所有解，可显著减少耗时。
+## 工程结构
 
-### 便捷方法
-
-```python
-Play.run_first(optimized: bool = True) -> dict | None
+```
+play.py              命令行入口（薄封装）
+puzzle/
+  board.py           棋盘布局、日期 → 格子映射
+  pieces.py          9 块拼图形状、旋转/平移、所有摆放位置
+  solver.py          位掩码精确覆盖搜索（Solver / solve / is_valid_solution）
+  render.py          matplotlib 绘图
+  storage.py         JSON/PNG 结果读写
+  cli.py             命令行参数解析
+tests/               pytest 测试
 ```
 
-说明：
-- `optimized=True` 时使用启发式 + 多块预计算的版本（内部顺序执行任务以保证早停有效）
-- 返回第一组解的字典 `{"r": [...], "m": [...]}`，若无解返回 `None`
+## 测试
 
-### 使用示例
-
-```python
-from block import BlockUtils
-from play import Play
-
-bu = BlockUtils()
-p = Play(bu, 9, 9, 2)
-
-# 方式1：直接获取第一组解（推荐）
-solution = p.run_first(optimized=True)
-print("First solution:", solution)
-
-# 方式2：手动调用优化搜索，仅取第一解
-p.run_multi_cpu_optimized(first_only=True)
-print(p.result[0])
-
-# 方式3：使用基础回溯版本
-p.run(first_only=True)
-print(p.result[0])
-
-# 保存（若只想保存第一解，确保 result 里只有一个）
-if p.result:
-		p.save_result()
+```bash
+.venv/bin/python -m pytest
 ```
-
-### 兼容性
-
-未指定 `first_only` 参数的旧代码行为不变，仍会枚举所有解。
-
-### 返回结果结构
-
-```json
-{
-	"r": [旋转序列...],
-	"m": [平移序列...]
-}
-```
-
-`r` 和 `m` 各包含 9 个整数，分别对应 9 个块的旋转与位移索引。
-
----
-
-欢迎继续提出改进需求！
