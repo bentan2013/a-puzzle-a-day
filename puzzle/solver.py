@@ -10,6 +10,7 @@ every placement of every piece in a fixed order.
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Dict, Iterator, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import board
@@ -34,23 +35,14 @@ def _lowest_bit_index(mask: int) -> int:
     return (mask & -mask).bit_length() - 1
 
 
-def _build_index() -> List[List[Placement]]:
+@lru_cache(maxsize=1)
+def _placements_by_cell() -> List[List[Placement]]:
     """Group all placements of all pieces by their lowest covered cell."""
     by_cell: List[List[Placement]] = [[] for _ in range(board.CELL_COUNT)]
     for piece in range(PIECE_COUNT):
         for placement in placements(piece):
             by_cell[_lowest_bit_index(placement.mask)].append(placement)
     return by_cell
-
-
-_PLACEMENTS_BY_CELL: Optional[List[List[Placement]]] = None
-
-
-def _placements_by_cell() -> List[List[Placement]]:
-    global _PLACEMENTS_BY_CELL
-    if _PLACEMENTS_BY_CELL is None:
-        _PLACEMENTS_BY_CELL = _build_index()
-    return _PLACEMENTS_BY_CELL
 
 
 class Solver:
