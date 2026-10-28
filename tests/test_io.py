@@ -1,5 +1,7 @@
 import json
 import os
+import subprocess
+import sys
 
 import pytest
 
@@ -73,3 +75,13 @@ def test_cli_rejects_invalid_date(capsys):
         main(["--date", "2026-02-30"])
     assert exc.value.code == 2
     assert "invalid date" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="relies on POSIX pipe semantics")
+def test_cli_exits_quietly_when_stdout_is_closed():
+    command = [sys.executable, "-m", "a_puzzle_a_day", "--date", "2026-10-10", "--no-save"]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    process.stdout.close()  # like ``| head`` exiting before the solver prints anything
+    _, stderr = process.communicate(timeout=60)
+    assert process.returncode == 1
+    assert stderr == b""

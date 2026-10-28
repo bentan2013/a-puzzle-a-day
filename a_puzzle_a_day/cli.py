@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import os
 import sys
 import time
 
@@ -66,6 +67,17 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     args = build_parser(prog).parse_args(argv)
+    try:
+        return _run(args)
+    except BrokenPipeError:
+        # stdout was closed early, e.g. ``a-puzzle-a-day --all | head``. Point it
+        # at devnull so the interpreter's final flush does not fail as well.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        return 1
+
+
+def _run(args: argparse.Namespace) -> int:
     date = args.date or dt.date.today()
     month, day = date.month, date.day
     weekday = args.weekday or date.isoweekday()
