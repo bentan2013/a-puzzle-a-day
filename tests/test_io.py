@@ -78,10 +78,13 @@ def test_cli_rejects_invalid_date(capsys):
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="relies on POSIX pipe semantics")
-def test_cli_exits_quietly_when_stdout_is_closed():
+@pytest.mark.parametrize("unbuffered", [False, True])
+def test_cli_exits_quietly_when_stdout_is_closed(unbuffered):
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONUNBUFFERED"}
+    if unbuffered:
+        env["PYTHONUNBUFFERED"] = "1"
     command = [sys.executable, "-m", "a_puzzle_a_day", "--date", "2026-10-10", "--no-save"]
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
     process.stdout.close()  # like ``| head`` exiting before the solver prints anything
     _, stderr = process.communicate(timeout=60)
-    assert process.returncode == 1
-    assert stderr == b""
+    assert (process.returncode, stderr) == (1, b"")
