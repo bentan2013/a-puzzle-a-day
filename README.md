@@ -71,7 +71,7 @@ a-puzzle-a-day --no-save                   # print only, write no files
 a-puzzle-a-day --no-images --output out/   # JSON only, into out/
 ```
 
-`python -m puzzle` and `python play.py` (from a clone, without installing)
+`python -m a_puzzle_a_day` and `python play.py` (from a clone, without installing)
 accept the same options. The first solution is printed with piece numbers 1 to
 9; the open cells are shown in brackets:
 
@@ -97,9 +97,9 @@ summary (see [Output files](#output-files)).
 ### Python API
 
 ```python
-from puzzle import is_valid_solution, solve
-from puzzle.render import render_solution
-from puzzle.storage import save_results
+from a_puzzle_a_day import is_valid_solution, solve
+from a_puzzle_a_day.render import render_solution
+from a_puzzle_a_day.storage import save_results
 
 solutions = solve(month=12, day=25, weekday=5)  # all solutions (weekday: 1 = Monday)
 first = solve(12, 25, 5, first_only=True)[0]
@@ -110,7 +110,7 @@ render_solution(first, "Christmas 2026", "christmas.png")
 save_results("12-25-5", solutions, "result")
 ```
 
-`puzzle.Solver(blocked_mask)` accepts any set of cells to leave open, and
+`a_puzzle_a_day.Solver(blocked_mask)` accepts any set of cells to leave open, and
 `Solver.iter_solutions()` yields solutions lazily.
 
 ## Output files
@@ -163,9 +163,9 @@ nothing else could fill it. This finds each tiling exactly once, without
 duplicates, and keeps the full search for a date to roughly 50,000 to 450,000
 partial boards: fast enough to enumerate everything in plain Python.
 
-The code is in [`puzzle/solver.py`](puzzle/solver.py); the board and piece
-definitions are in [`puzzle/board.py`](puzzle/board.py) and
-[`puzzle/pieces.py`](puzzle/pieces.py).
+The code is in [`a_puzzle_a_day/solver.py`](a_puzzle_a_day/solver.py); the board and piece
+definitions are in [`a_puzzle_a_day/board.py`](a_puzzle_a_day/board.py) and
+[`a_puzzle_a_day/pieces.py`](a_puzzle_a_day/pieces.py).
 
 ## Statistics
 
@@ -206,7 +206,7 @@ python scripts/make_figures.py --stats   # also recount all solutions (takes min
 ```
 
 ```text
-puzzle/                 the package
+a_puzzle_a_day/         the package
   board.py              board layout, date-to-cell mapping
   pieces.py             piece shapes, orientations and placements
   solver.py             bitboard exact-cover search

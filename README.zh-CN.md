@@ -65,7 +65,7 @@ a-puzzle-a-day --no-save                   # 只在终端打印，不写文件
 a-puzzle-a-day --no-images --output out/   # 只写 JSON，输出到 out/
 ```
 
-`python -m puzzle` 以及克隆后免安装运行的 `python play.py` 支持同样的参数。
+`python -m a_puzzle_a_day` 以及克隆后免安装运行的 `python play.py` 支持同样的参数。
 终端会打印第一组解，数字 1 到 9 是拼图编号，方括号里是露出的格子：
 
 ```text
@@ -90,9 +90,9 @@ Saved results to result/10-28-3.json
 ### Python API
 
 ```python
-from puzzle import is_valid_solution, solve
-from puzzle.render import render_solution
-from puzzle.storage import save_results
+from a_puzzle_a_day import is_valid_solution, solve
+from a_puzzle_a_day.render import render_solution
+from a_puzzle_a_day.storage import save_results
 
 solutions = solve(month=12, day=25, weekday=5)  # 全部解（weekday：1 = 周一）
 first = solve(12, 25, 5, first_only=True)[0]
@@ -103,7 +103,7 @@ render_solution(first, "Christmas 2026", "christmas.png")
 save_results("12-25-5", solutions, "result")
 ```
 
-`puzzle.Solver(blocked_mask)` 可以指定任意一组要露出的格子，
+`a_puzzle_a_day.Solver(blocked_mask)` 可以指定任意一组要露出的格子，
 `Solver.iter_solutions()` 按需逐个产出解。
 
 ## 输出文件
@@ -151,8 +151,8 @@ save_results("12-25-5", solutions, "result")
 所以只有这些摆法能盖住它。这样每种铺法恰好被找到一次，不会重复，
 一个日期的完整搜索大约只需访问 5 万到 45 万个中间状态，纯 Python 也足以枚举全部解。
 
-代码见 [`puzzle/solver.py`](puzzle/solver.py)；棋盘和拼图的定义分别在
-[`puzzle/board.py`](puzzle/board.py) 和 [`puzzle/pieces.py`](puzzle/pieces.py)。
+代码见 [`a_puzzle_a_day/solver.py`](a_puzzle_a_day/solver.py)；棋盘和拼图的定义分别在
+[`a_puzzle_a_day/board.py`](a_puzzle_a_day/board.py) 和 [`a_puzzle_a_day/pieces.py`](a_puzzle_a_day/pieces.py)。
 
 ## 统计
 
@@ -188,7 +188,7 @@ python scripts/make_figures.py --stats   # 同时重新统计全部解（需要�
 ```
 
 ```text
-puzzle/                 Python 包
+a_puzzle_a_day/         Python 包
   board.py              棋盘布局、日期到格子的映射
   pieces.py             拼图形状、朝向与摆放位置
   solver.py             位棋盘精确覆盖搜索

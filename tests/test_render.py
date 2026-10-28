@@ -1,8 +1,8 @@
 import pytest
 from matplotlib.figure import Figure
 
-from puzzle import solve
-from puzzle.render import PIECE_COLORS, _piece_path, draw_board, draw_solution
+from a_puzzle_a_day import solve
+from a_puzzle_a_day.render import PIECE_COLORS, _piece_path, draw_board, draw_solution
 
 
 def test_one_color_per_piece():

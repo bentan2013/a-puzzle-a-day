@@ -3,10 +3,10 @@ import os
 
 import pytest
 
-from puzzle import __version__, solve
-from puzzle.cli import format_solution, main
-from puzzle.render import solution_grid
-from puzzle.storage import load_results, puzzle_id, save_results
+from a_puzzle_a_day import __version__, solve
+from a_puzzle_a_day.cli import format_solution, main
+from a_puzzle_a_day.render import solution_grid
+from a_puzzle_a_day.storage import load_results, puzzle_id, save_results
 
 
 def test_solution_grid_marks_targets_with_zero():

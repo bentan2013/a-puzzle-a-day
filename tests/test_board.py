@@ -1,6 +1,6 @@
 import pytest
 
-from puzzle import board
+from a_puzzle_a_day import board
 
 
 def test_board_dimensions():

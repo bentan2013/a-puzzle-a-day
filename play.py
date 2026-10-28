@@ -2,7 +2,7 @@
 
 import sys
 
-from puzzle.cli import main
+from a_puzzle_a_day.cli import main
 
 if __name__ == "__main__":
     sys.exit(main())

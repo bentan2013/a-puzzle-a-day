@@ -27,7 +27,7 @@ from matplotlib.figure import Figure
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from puzzle import Solver, board, pieces, render, solve  # noqa: E402
+from a_puzzle_a_day import Solver, board, pieces, render, solve  # noqa: E402
 
 IMAGES = ROOT / "docs" / "images"
 COUNTS_CSV = ROOT / "docs" / "solution-counts.csv"

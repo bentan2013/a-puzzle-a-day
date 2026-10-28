@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from puzzle import Solution, Solver, is_valid_solution, solve
+from a_puzzle_a_day import Solution, Solver, is_valid_solution, solve
 
 # Solutions produced by the previous implementation (old play.py test data).
 KNOWN_11_28_7 = [
