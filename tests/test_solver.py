@@ -33,8 +33,9 @@ def test_first_only_returns_one_valid_solution():
 def test_every_day_of_a_year_is_solvable():
     day = dt.date(2024, 1, 1)  # leap year
     while day.year == 2024:
-        solutions = solve(day.month, day.day, day.isoweekday(), first_only=True)
-        assert solutions and is_valid_solution(solutions[0], day.month, day.day, day.isoweekday()), day
+        date = (day.month, day.day, day.isoweekday())
+        solutions = solve(*date, first_only=True)
+        assert solutions and is_valid_solution(solutions[0], *date), day
         day += dt.timedelta(days=1)
 
 

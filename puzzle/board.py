@@ -13,22 +13,22 @@ cell ``i`` lives at ``(row, col) = divmod(i, WIDTH)``::
 
 ``.`` cells carry no label but still have to be covered by a piece.
 A day's puzzle leaves exactly three cells uncovered: the month, the day of
-month and the weekday. See ``data_struct.JPG`` for the original sketch.
+month and the weekday. See ``docs/images/puzzle.svg`` for a drawing.
 """
 
 from __future__ import annotations
-
-from typing import Tuple
 
 WIDTH = 6
 HEIGHT = 9
 CELL_COUNT = WIDTH * HEIGHT
 FULL_MASK = (1 << CELL_COUNT) - 1
 
+# fmt: off
 MONTH_NAMES = (
     "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
     "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
 )
+# fmt: on
 WEEKDAY_NAMES = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
 
 _MONTH_FIRST_CELL = 0
@@ -39,23 +39,23 @@ _WEEKDAY_CELLS = {1: 45, 2: 46, 3: 47, 4: 50, 5: 51, 6: 52, 7: 53}
 
 def month_cell(month: int) -> int:
     if not 1 <= month <= 12:
-        raise ValueError("month must be in 1..12, got {}".format(month))
+        raise ValueError(f"month must be in 1..12, got {month}")
     return _MONTH_FIRST_CELL + month - 1
 
 
 def day_cell(day: int) -> int:
     if not 1 <= day <= 31:
-        raise ValueError("day must be in 1..31, got {}".format(day))
+        raise ValueError(f"day must be in 1..31, got {day}")
     return _DAY_FIRST_CELL + day - 1
 
 
 def weekday_cell(weekday: int) -> int:
     if weekday not in _WEEKDAY_CELLS:
-        raise ValueError("weekday must be in 1..7 (ISO, Monday=1), got {}".format(weekday))
+        raise ValueError(f"weekday must be in 1..7 (ISO, Monday=1), got {weekday}")
     return _WEEKDAY_CELLS[weekday]
 
 
-def target_cells(month: int, day: int, weekday: int) -> Tuple[int, int, int]:
+def target_cells(month: int, day: int, weekday: int) -> tuple[int, int, int]:
     """Cells that must stay uncovered for the given date."""
     return month_cell(month), day_cell(day), weekday_cell(weekday)
 
@@ -71,7 +71,7 @@ def target_mask(month: int, day: int, weekday: int) -> int:
 def cell_label(cell: int) -> str:
     """Human readable label printed on the physical board ('' for blanks)."""
     if not 0 <= cell < CELL_COUNT:
-        raise ValueError("cell must be in 0..{}, got {}".format(CELL_COUNT - 1, cell))
+        raise ValueError(f"cell must be in 0..{CELL_COUNT - 1}, got {cell}")
     if cell < _DAY_FIRST_CELL:
         return MONTH_NAMES[cell - _MONTH_FIRST_CELL]
     if cell < _DAY_FIRST_CELL + 31:

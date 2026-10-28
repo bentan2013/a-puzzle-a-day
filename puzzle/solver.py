@@ -10,7 +10,8 @@ every placement of every piece in a fixed order.
 
 from __future__ import annotations
 
-from typing import Dict, Iterator, List, NamedTuple, Optional, Sequence, Tuple
+from collections.abc import Iterator, Sequence
+from typing import NamedTuple
 
 from . import board
 from .pieces import PIECE_COUNT, Placement, grid_to_mask, piece_size, place, placements
@@ -19,14 +20,14 @@ from .pieces import PIECE_COUNT, Placement, grid_to_mask, piece_size, place, pla
 class Solution(NamedTuple):
     """Rotation and move index of every piece, ordered by piece index."""
 
-    rotations: Tuple[int, ...]
-    moves: Tuple[int, ...]
+    rotations: tuple[int, ...]
+    moves: tuple[int, ...]
 
-    def to_dict(self) -> Dict[str, List[int]]:
+    def to_dict(self) -> dict[str, list[int]]:
         return {"r": list(self.rotations), "m": list(self.moves)}
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Sequence[int]]) -> "Solution":
+    def from_dict(cls, data: dict[str, Sequence[int]]) -> Solution:
         return cls(tuple(data["r"]), tuple(data["m"]))
 
 
@@ -34,19 +35,19 @@ def _lowest_bit_index(mask: int) -> int:
     return (mask & -mask).bit_length() - 1
 
 
-def _build_index() -> List[List[Placement]]:
+def _build_index() -> list[list[Placement]]:
     """Group all placements of all pieces by their lowest covered cell."""
-    by_cell: List[List[Placement]] = [[] for _ in range(board.CELL_COUNT)]
+    by_cell: list[list[Placement]] = [[] for _ in range(board.CELL_COUNT)]
     for piece in range(PIECE_COUNT):
         for placement in placements(piece):
             by_cell[_lowest_bit_index(placement.mask)].append(placement)
     return by_cell
 
 
-_PLACEMENTS_BY_CELL: Optional[List[List[Placement]]] = None
+_PLACEMENTS_BY_CELL: list[list[Placement]] | None = None
 
 
-def _placements_by_cell() -> List[List[Placement]]:
+def _placements_by_cell() -> list[list[Placement]]:
     global _PLACEMENTS_BY_CELL
     if _PLACEMENTS_BY_CELL is None:
         _PLACEMENTS_BY_CELL = _build_index()
@@ -61,7 +62,8 @@ class Solver:
         total_piece_cells = sum(piece_size(p) for p in range(PIECE_COUNT))
         if free_cells != total_piece_cells:
             raise ValueError(
-                "pieces cover {} cells but {} cells are free".format(total_piece_cells, free_cells))
+                f"pieces cover {total_piece_cells} cells but {free_cells} cells are free"
+            )
         self.blocked_mask = blocked_mask
         self._by_cell = [
             [p for p in cell_placements if not p.mask & blocked_mask]
@@ -69,18 +71,18 @@ class Solver:
         ]
 
     @classmethod
-    def for_date(cls, month: int, day: int, weekday: int) -> "Solver":
+    def for_date(cls, month: int, day: int, weekday: int) -> Solver:
         return cls(board.target_mask(month, day, weekday))
 
     def iter_solutions(self) -> Iterator[Solution]:
-        chosen: List[Optional[Placement]] = [None] * PIECE_COUNT
+        chosen: list[Placement | None] = [None] * PIECE_COUNT
         for _ in self._search(self.blocked_mask, 0, chosen):
             yield Solution(
                 tuple(p.rotation for p in chosen),  # type: ignore[union-attr]
                 tuple(p.move for p in chosen),  # type: ignore[union-attr]
             )
 
-    def solve(self, first_only: bool = False) -> List[Solution]:
+    def solve(self, first_only: bool = False) -> list[Solution]:
         solutions = []
         for solution in self.iter_solutions():
             solutions.append(solution)
@@ -88,7 +90,7 @@ class Solver:
                 break
         return solutions
 
-    def _search(self, filled: int, used: int, chosen: List[Optional[Placement]]) -> Iterator[None]:
+    def _search(self, filled: int, used: int, chosen: list[Placement | None]) -> Iterator[None]:
         if filled == board.FULL_MASK:
             yield None
             return
@@ -101,7 +103,7 @@ class Solver:
             yield from self._search(filled | placement.mask, used | piece_bit, chosen)
 
 
-def solve(month: int, day: int, weekday: int, first_only: bool = False) -> List[Solution]:
+def solve(month: int, day: int, weekday: int, first_only: bool = False) -> list[Solution]:
     """Solve the puzzle for a date (``weekday`` is ISO: Monday=1 ... Sunday=7)."""
     return Solver.for_date(month, day, weekday).solve(first_only=first_only)
 
@@ -111,7 +113,7 @@ def is_valid_solution(solution: Solution, month: int, day: int, weekday: int) ->
     if len(solution.rotations) != PIECE_COUNT or len(solution.moves) != PIECE_COUNT:
         return False
     covered = board.target_mask(month, day, weekday)
-    for piece, (rotation, move) in enumerate(zip(solution.rotations, solution.moves)):
+    for piece, (rotation, move) in enumerate(zip(solution.rotations, solution.moves, strict=True)):
         try:
             mask = grid_to_mask(place(piece, rotation, move))
         except ValueError:
