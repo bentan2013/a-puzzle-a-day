@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from puzzle import board, pieces
+from a_puzzle_a_day import board, pieces
 
 
 def test_piece_sizes_fill_board_minus_three_cells():

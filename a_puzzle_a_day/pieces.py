@@ -12,7 +12,7 @@ result files produced by earlier versions of this project:
 
 from __future__ import annotations
 
-from typing import List, NamedTuple, Tuple
+from typing import NamedTuple
 
 import numpy as np
 
@@ -20,6 +20,7 @@ from .board import HEIGHT, WIDTH
 
 ORIENTATION_COUNT = 8
 
+# fmt: off
 _SHAPES = (
     [[1, 0, 0],
      [1, 1, 1],
@@ -65,8 +66,9 @@ _SHAPES = (
      [1, 1],
      [1, 1]],
 )
+# fmt: on
 
-PIECES: Tuple[np.ndarray, ...] = tuple(np.array(shape, dtype=np.int8) for shape in _SHAPES)
+PIECES: tuple[np.ndarray, ...] = tuple(np.array(shape, dtype=np.int8) for shape in _SHAPES)
 PIECE_COUNT = len(PIECES)
 
 
@@ -80,13 +82,13 @@ class Placement(NamedTuple):
 def orient(shape: np.ndarray, rotation: int) -> np.ndarray:
     """Return ``shape`` in the given orientation (see module docstring)."""
     if not 0 <= rotation < ORIENTATION_COUNT:
-        raise ValueError("rotation must be in 0..{}, got {}".format(ORIENTATION_COUNT - 1, rotation))
+        raise ValueError(f"rotation must be in 0..{ORIENTATION_COUNT - 1}, got {rotation}")
     if rotation >= 4:
         shape = np.fliplr(shape)
     return np.rot90(shape, rotation % 4)
 
 
-def _position_counts(oriented: np.ndarray) -> Tuple[int, int]:
+def _position_counts(oriented: np.ndarray) -> tuple[int, int]:
     rows, cols = oriented.shape
     return WIDTH - cols + 1, HEIGHT - rows + 1
 
@@ -103,12 +105,13 @@ def place(piece: int, rotation: int, move: int) -> np.ndarray:
     x_positions, y_positions = _position_counts(oriented)
     if not 0 <= move < x_positions * y_positions:
         raise ValueError(
-            "move must be in 0..{} for piece {} rotation {}, got {}".format(
-                x_positions * y_positions - 1, piece, rotation, move))
+            f"move must be in 0..{x_positions * y_positions - 1} "
+            f"for piece {piece} rotation {rotation}, got {move}"
+        )
     y, x = divmod(move, x_positions)
     rows, cols = oriented.shape
     grid = np.zeros((HEIGHT, WIDTH), dtype=np.int8)
-    grid[y:y + rows, x:x + cols] = oriented
+    grid[y : y + rows, x : x + cols] = oriented
     return grid
 
 
@@ -123,7 +126,7 @@ def piece_size(piece: int) -> int:
     return int(PIECES[piece].sum())
 
 
-def placements(piece: int) -> List[Placement]:
+def placements(piece: int) -> list[Placement]:
     """All distinct placements of ``piece`` on the empty board.
 
     Orientations that produce the same shape (symmetric pieces) are only

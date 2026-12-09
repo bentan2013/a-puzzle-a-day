@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import json
 import os
-from typing import List, Sequence, Union
+from collections.abc import Sequence
 
 from .solver import Solution
 
-PathLike = Union[str, "os.PathLike[str]"]
+PathLike = str | os.PathLike[str]
 
 
 def puzzle_id(month: int, day: int, weekday: int) -> str:
-    return "{}-{}-{}".format(month, day, weekday)
+    return f"{month}-{day}-{weekday}"
 
 
 def save_results(
@@ -33,13 +33,14 @@ def save_results(
     """
     os.makedirs(output_dir, exist_ok=True)
 
-    png_paths: List[str] = []
+    png_paths: list[str] = []
     if images:
         from .render import render_solution
 
         for index, solution in enumerate(solutions):
-            file_name = "{}-{}.png".format(pid, index)
-            render_solution(solution, title=file_name, path=os.path.join(output_dir, file_name))
+            file_name = f"{pid}-{index}.png"
+            path = os.path.join(output_dir, file_name)
+            render_solution(solution, title=f"Solution {index + 1}", path=path)
             png_paths.append("./" + file_name)
 
     summary = {
@@ -48,13 +49,13 @@ def save_results(
         "rlt": [solution.to_dict() for solution in solutions],
         "png": png_paths,
     }
-    json_path = os.path.join(output_dir, "{}.json".format(pid))
+    json_path = os.path.join(output_dir, f"{pid}.json")
     with open(json_path, "w", encoding="utf-8") as fp:
         json.dump(summary, fp, indent=2)
     return json_path
 
 
-def load_results(json_path: PathLike) -> List[Solution]:
+def load_results(json_path: PathLike) -> list[Solution]:
     """Read solutions back from a JSON file written by :func:`save_results`."""
     with open(json_path, encoding="utf-8") as fp:
         data = json.load(fp)
