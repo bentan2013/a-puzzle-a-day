@@ -46,3 +46,10 @@ def test_placements_are_unique_and_on_board():
         for p in placements:
             assert p.mask & ~board.FULL_MASK == 0
             assert bin(p.mask).count("1") == pieces.piece_size(piece)
+
+
+def test_placement_masks_match_grid_positions():
+    for piece in range(pieces.PIECE_COUNT):
+        for p in pieces.placements(piece):
+            grid = pieces.place(piece, p.rotation, p.move)
+            assert p.mask == pieces.grid_to_mask(grid)

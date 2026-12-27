@@ -140,7 +140,11 @@ def placements(piece: int) -> list[Placement]:
         if key in seen_shapes:
             continue
         seen_shapes.add(key)
-        for move in range(move_count(piece, rotation)):
-            mask = grid_to_mask(place(piece, rotation, move))
+        x_positions, y_positions = _position_counts(oriented)
+        origin = grid_to_mask(place(piece, rotation, 0))
+        for move in range(x_positions * y_positions):
+            # Move indices wrap at x_positions, but board bits wrap at WIDTH.
+            y, x = divmod(move, x_positions)
+            mask = origin << (y * WIDTH + x)
             result.append(Placement(piece, rotation, move, mask))
     return result
