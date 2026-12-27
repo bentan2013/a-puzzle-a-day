@@ -2,7 +2,8 @@ import datetime as dt
 
 import pytest
 
-from a_puzzle_a_day import Solution, Solver, is_valid_solution, solve
+from a_puzzle_a_day import Solution, Solver, board, is_valid_solution, solve
+from a_puzzle_a_day.pieces import PIECE_COUNT
 
 # Solutions produced by the previous implementation (old play.py test data).
 KNOWN_11_28_7 = [
@@ -55,3 +56,9 @@ def test_solution_dict_round_trip():
 def test_solver_rejects_wrong_number_of_free_cells():
     with pytest.raises(ValueError):
         Solver(0)
+
+
+@pytest.mark.parametrize("bit", [board.CELL_COUNT, board.CELL_COUNT + PIECE_COUNT])
+def test_solver_cannot_cover_out_of_board_bits(bit):
+    blocked = board.target_mask(10, 10, 6)
+    assert Solver(blocked | (1 << bit)).solve(first_only=True) == []
